@@ -8,25 +8,30 @@ import violationCategoryRoutes from "./routes/violationCategoryRoutes.js";
 import violationTypeRoutes from "./routes/violationTypeRoutes.js";
 import violationRoutes from "./routes/violationRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
-import teacherViolationRoutes from "./routes/teachers/teacherViolationRoutes.js";
 
-import { STUDENT_PHOTO_DIR } from "./config/upload.js";
-import { TEACHER_PHOTO_DIR } from "./config/upload.js";
+import teacherViolationRoutes from "./routes/teachers/teacherViolationRoutes.js";
+import teacherStudentRoutes from "./routes/teachers/teacherStudentRoutes.js";
+
+import { STUDENT_PHOTO_DIR, TEACHER_PHOTO_DIR } from "./config/upload.js";
 
 const app = express();
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Static file foto guru.
+// Static file foto guru dan siswa.
 app.use("/teacher-profile", express.static(TEACHER_PHOTO_DIR));
 app.use("/student-profile", express.static(STUDENT_PHOTO_DIR));
 
-// API TEACHER ROUTES
-app.use("/api/teachers/violations", teacherViolationRoutes);
-
 // API Routes.
 app.use("/api/auth", authRoutes);
+
+// ROUTES KHUSUS GURU.
+// Harus dipasang sebelum /api/teachers.
+app.use("/api/teachers/violations", teacherViolationRoutes);
+app.use("/api/teachers/students", teacherStudentRoutes);
+
+// ROUTES ADMIN.
 app.use("/api/teachers", teacherRoutes);
 app.use("/api/classes", classRoutes);
 app.use("/api/students", studentRoutes);

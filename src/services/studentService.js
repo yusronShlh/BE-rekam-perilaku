@@ -5,6 +5,14 @@ import deleteUploadedFile from "../utils/deleteUploadedFile.js";
 
 const { Student, Classroom } = db;
 
+// Mengambil daftar kelas untuk halaman daftar siswa guru.
+async function getAllClasses() {
+  return Classroom.findAll({
+    attributes: ["id", "name"],
+    order: [["name", "ASC"]],
+  });
+}
+
 // Mengambil daftar siswa berdasarkan kelas.
 async function getStudentsByClass(classId) {
   const classroom = await Classroom.findByPk(classId, {
@@ -33,6 +41,48 @@ async function getStudentsByClass(classId) {
 
   return {
     classroom,
+    total: count,
+    data: rows,
+  };
+}
+
+// Mencari siswa berdasarkan nama atau NISN dari seluruh kelas.
+async function searchStudents(keyword) {
+  const search = keyword.trim();
+
+  if (search.length < 2) {
+    const error = new Error("Pencarian minimal 2 karakter");
+    error.status = 400;
+    throw error;
+  }
+
+  const { count, rows } = await Student.findAndCountAll({
+    where: {
+      [Op.or]: [
+        {
+          fullName: {
+            [Op.like]: `%${search}%`,
+          },
+        },
+        {
+          nisn: {
+            [Op.like]: `%${search}%`,
+          },
+        },
+      ],
+    },
+    include: [
+      {
+        model: Classroom,
+        as: "classroom",
+        attributes: ["id", "name"],
+      },
+    ],
+    order: [["fullName", "ASC"]],
+  });
+
+  return {
+    keyword: search,
     total: count,
     data: rows,
   };
@@ -117,14 +167,12 @@ async function updateStudent(id, data, newPhotoPath = null) {
 
     await student.save();
 
-    // Foto lama dihapus setelah perubahan berhasil disimpan.
     if (newPhotoPath) {
       await deleteUploadedFile(oldPhotoPath);
     }
 
     return student;
   } catch (error) {
-    // Jika penyimpanan gagal, hapus foto baru.
     if (newPhotoPath) {
       await deleteUploadedFile(newPhotoPath);
     }
@@ -151,7 +199,9 @@ async function deleteStudent(id) {
 }
 
 export default {
+  getAllClasses,
   getStudentsByClass,
+  searchStudents,
   getStudentById,
   createStudent,
   updateStudent,
