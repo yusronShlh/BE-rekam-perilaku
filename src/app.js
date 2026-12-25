@@ -11,6 +11,7 @@ import dashboardRoutes from "./routes/dashboardRoutes.js";
 
 import teacherViolationRoutes from "./routes/teachers/teacherViolationRoutes.js";
 import teacherStudentRoutes from "./routes/teachers/teacherStudentRoutes.js";
+import teacherDashboardRoutes from "./routes/teachers/teacherDashboardRoutes.js";
 
 import { STUDENT_PHOTO_DIR, TEACHER_PHOTO_DIR } from "./config/upload.js";
 
@@ -26,8 +27,8 @@ app.use("/student-profile", express.static(STUDENT_PHOTO_DIR));
 // API Routes.
 app.use("/api/auth", authRoutes);
 
-// ROUTES KHUSUS GURU.
-// Harus dipasang sebelum /api/teachers.
+// ROUTE KHUSUS GURU
+app.use("/api/teachers/dashboard", teacherDashboardRoutes);
 app.use("/api/teachers/violations", teacherViolationRoutes);
 app.use("/api/teachers/students", teacherStudentRoutes);
 

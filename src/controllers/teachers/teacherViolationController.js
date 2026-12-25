@@ -111,8 +111,68 @@ async function createViolation(req, res, next) {
   }
 }
 
+// GET /api/teachers/violations/history/options
+async function getHistoryOptions(req, res, next) {
+  try {
+    const result = await violationService.getViolationOptions();
+
+    return res.status(200).json({
+      success: true,
+      message: "Pilihan filter riwayat pelanggaran berhasil diambil",
+      data: {
+        classes: result.classes,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// GET /api/teachers/violations/history
+async function getViolationHistory(req, res, next) {
+  try {
+    const { startDate, endDate, classId } = req.query;
+
+    if (
+      classId !== undefined &&
+      (!isValidId(classId) || String(Number(classId)) !== classId)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "ID kelas tidak valid",
+      });
+    }
+
+    const filters = {};
+
+    if (startDate !== undefined) {
+      filters.startDate = startDate;
+    }
+
+    if (endDate !== undefined) {
+      filters.endDate = endDate;
+    }
+
+    if (classId !== undefined) {
+      filters.classId = Number(classId);
+    }
+
+    const result = await violationService.getAllViolations(filters);
+
+    return res.status(200).json({
+      success: true,
+      message: "Riwayat pelanggaran berhasil diambil",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export default {
   getViolationOptions,
   getStudentsByClass,
   createViolation,
+  getHistoryOptions,
+  getViolationHistory,
 };
