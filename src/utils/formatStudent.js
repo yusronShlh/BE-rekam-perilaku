@@ -1,7 +1,7 @@
 function formatStudent(student) {
   const data = student.toJSON();
 
-  const baseUrl = process.env.BASE_URL.replace(/\/$/, "");
+  const baseUrl = process.env.PHOTO_URL.replace(/\/$/, "");
 
   return {
     id: data.id,

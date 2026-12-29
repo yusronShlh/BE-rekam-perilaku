@@ -1,7 +1,7 @@
 function formatTeacher(teacher) {
   if (!teacher) return null;
 
-  const baseUrl = process.env.BASE_URL?.replace(/\/+$/, "");
+  const baseUrl = process.env.PHOTO_URL?.replace(/\/+$/, "");
 
   if (!baseUrl) {
     throw new Error("BASE_URL is not configured");
@@ -11,9 +11,7 @@ function formatTeacher(teacher) {
 
   return {
     id: data.id,
-    photoUrl: data.photoPath
-      ? `${baseUrl}/${data.photoPath}`
-      : null,
+    photoUrl: data.photoPath ? `${baseUrl}/${data.photoPath}` : null,
     fullName: data.fullName,
     nip: data.nip,
     phone: data.phone,
