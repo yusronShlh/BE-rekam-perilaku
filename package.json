@@ -7,7 +7,11 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "pm2": "pm2 start src/server.js --name rekam-perilaku-api",
+    "pm2:stop": "pm2 stop rekam-perilaku-api",
+    "pm2:restart": "pm2 restart rekam-perilaku-api",
+    "pm2:logs": "pm2 logs rekam-perilaku-api"
   },
   "keywords": [],
   "author": "",
@@ -20,6 +24,7 @@
     "jsonwebtoken": "^9.0.3",
     "mariadb": "^3.5.6",
     "multer": "^2.5.0",
+    "pm2": "^7.1.4",
     "sequelize": "^6.37.8"
   },
   "devDependencies": {

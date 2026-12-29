@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors";
 
 import authRoutes from "./routes/authRoutes.js";
 import teacherRoutes from "./routes/teacherRoutes.js";
@@ -16,6 +17,19 @@ import teacherDashboardRoutes from "./routes/teachers/teacherDashboardRoutes.js"
 import { STUDENT_PHOTO_DIR, TEACHER_PHOTO_DIR } from "./config/upload.js";
 
 const app = express();
+
+// Konfigurasi CORS
+app.use(
+  cors({
+    origin: [
+      "http://100.85.18.75:5500",
+      "http://127.0.0.1:5500",
+      "http://localhost:5500",
+    ],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  }),
+);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

@@ -1,4 +1,6 @@
 import { Op } from "sequelize";
+import path from "path";
+
 import db from "../models/index.js";
 
 import {
@@ -17,10 +19,40 @@ const {
   ViolationCategory,
 } = db;
 
+const PORT = process.env.PORT || 5000;
+
+const PHOTO_BASE_URL = process.env.TAILSCALE_HOST
+  ? `http://${process.env.TAILSCALE_HOST}:${PORT}`
+  : process.env.BASE_URL;
+
 function createError(message, status = 400) {
   const error = new Error(message);
   error.status = status;
   return error;
+}
+
+// Mengubah photoPath menjadi photoUrl.
+function getStudentPhotoUrl(photoPath) {
+  if (!photoPath) return null;
+
+  const filename = path.basename(photoPath);
+
+  return `${PHOTO_BASE_URL}/student-profile/${encodeURIComponent(filename)}`;
+}
+
+// Format data pelanggaran agar tidak mengirim photoPath.
+function formatViolation(violation) {
+  if (!violation) return null;
+
+  const result = violation.toJSON();
+
+  if (result.student) {
+    result.student.photoUrl = getStudentPhotoUrl(result.student.photoPath);
+
+    delete result.student.photoPath;
+  }
+
+  return result;
 }
 
 function getViolationIncludes() {
@@ -155,14 +187,16 @@ async function getAllViolations(filters = {}) {
     startDate,
     endDate,
     classId: classId ?? null,
-    data: violations,
+    data: violations.map(formatViolation),
   };
 }
 
 async function getViolationById(id) {
-  return Violation.findByPk(id, {
+  const violation = await Violation.findByPk(id, {
     include: getViolationIncludes(),
   });
+
+  return formatViolation(violation);
 }
 
 async function validateViolationRelations(data) {
